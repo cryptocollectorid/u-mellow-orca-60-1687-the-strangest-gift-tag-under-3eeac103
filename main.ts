@@ -50,6 +50,15 @@ function validate(tag: string): string[] {
   if (/\S+@\S+\.\S+/.test(tag)) errors.push("contains an email address");
   if (/(\+?\d[\s().-]?){7,}\d/.test(tag))
     errors.push("contains a phone-like number");
+  // The tag hangs under a Christmas tree, so it must carry an explicit
+  // Christmas/holiday marker — a generic funny note is off-brief even
+  // if it passes every hygiene rule above.
+  if (!/\b(christmas|xmas|holiday|yuletide|noel)\b/i.test(tag))
+    errors.push("no Christmas/holiday marker");
+  // Doubled punctuation or a space before punctuation reads as a typo
+  // on a handwritten tag and wastes characters from the 120 budget.
+  if (/([.!?,;:])\1/.test(tag)) errors.push("doubled punctuation");
+  if (/ [.!?,;:]/.test(tag)) errors.push("space before punctuation");
   return errors;
 }
 
@@ -67,6 +76,10 @@ const violations: Array<[string, string]> = [
   ["merry #christmas everyone", "hashtag"],
   ["mail me at a@b.example please", "email"],
   ["call 555-123-4567 tonight", "phone-like number"],
+  // Otherwise-clean tags that only the newer checks can catch:
+  ["To: Grandma, from your dentures: chew slowly.", "no holiday marker"],
+  ["Merry Christmas.. chew slowly.", "doubled punctuation"],
+  ["Merry Christmas , chew slowly.", "space before punctuation"],
 ];
 for (const [bad, label] of violations) {
   if (validate(bad).length === 0) {
